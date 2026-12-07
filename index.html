@@ -42,8 +42,10 @@ button{font:inherit;cursor:pointer;border:0;border-radius:12px;background:#eef1f
 .row{display:flex;gap:8px;margin-top:10px}.row button{flex:1;background:#fff}.row button.on{background:#12264A}
 .time{font-size:40px;font-weight:900;color:#12264A;text-align:center;font-variant-numeric:tabular-nums}
 nav{position:fixed;bottom:0;left:0;right:0;max-width:520px;margin:0 auto;display:flex;background:#fff;border-top:1px solid #e2e6ef;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
-nav button{flex:1;background:none;font-size:13px;padding:8px 2px}nav button.on{background:#12264A}
+nav button{flex:1 1 auto;background:none;font-size:12px;padding:8px 2px}nav button.on{background:#12264A}
 p{margin-bottom:10px}
+.cover{display:block;width:100%;height:210px;object-fit:cover;object-position:50% 70%}
+.go{position:sticky;bottom:calc(68px + env(safe-area-inset-bottom));padding:10px 0;margin-top:6px}.go button{box-shadow:0 6px 18px #12264A55}
 </style>
 </head>
 <body>
@@ -54,12 +56,16 @@ const SITE='https://canilmeucaoeducado.github.io/meucaoeducado/?utm_source=app';
 let S={done:{},week:{}};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem('brinc10')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('brinc10',JSON.stringify(S))}catch(e){}};
-let view='home',cur=0,filter='Todas',steps={},feel='',left=300,timer=null,end=0;
+let view='intro',cur=0,filter='Todas',steps={},feel='',left=300,timer=null,end=0;
 const $=document.getElementById('app');
 const pic=(k,c)=>I[k]?`<img class="${c||''}" src="${I[k]}" alt="">`:'';
 const clock=()=>Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
 const stop=()=>{clearInterval(timer);timer=null};
 const views={
+intro(){return `<header><span class="tag">Guia prático</span><h1 style="margin-top:12px">10 brincadeiras para cansar <em>a cabeça</em> do seu cão</h1><p class="sub">Com o veterinário Diego Lima</p></header>${pic('door','cover')}<main>
+ <h2>Antes de brincar, uma conversa rápida</h2><p>Oi! Aqui é o veterinário Diego.</p><p>Passear é importante e nada aqui substitui o passeio.</p><p>Mas tem dia de chuva, de calor forte, de cansaço. E tem cão que volta da rua ainda ligado, porque correu bastante e pensou pouco.</p><p>Farejar, resolver um problema, esperar e prestar atenção em você também gastam energia.</p><p>E tem um ganho a mais: enquanto brinca, seu cão aprende o que <b>fazer</b>.</p>
+ <h3>Como funciona</h3><div class="box">🐾 <b>Escolha</b> uma ou duas brincadeiras por dia. Não precisa fazer tudo de uma vez.</div><div class="box">✅ <b>Siga o passo a passo</b>, marcando cada etapa. Tem um cronômetro de 5 minutos para ajudar.</div><div class="box">📅 <b>Acompanhe</b> o que vocês já fizeram e siga o plano da primeira semana.</div>
+ <div class="go"><button class="main-btn" data-a="go" data-v="home">VER AS BRINCADEIRAS 👉</button></div></main>`},
 home(){const n=Object.keys(S.done).length;
  return `<header><h1>10 brincadeiras para cansar <em>a cabeça</em> do seu cão</h1><p class="sub">Com o veterinário Diego Lima</p><div class="prog"><i style="width:${n*10}%"></i></div><p class="sub">${n===10?'Vocês fizeram todas! 🎉':n+' de 10 já feitas'}</p></header><main>
  <div class="chips">${['Todas',...new Set(G.map(g=>g.s))].map(s=>`<button class="chip ${s===filter?'on':''}" data-a="filter" data-v="${s}">${s}</button>`).join('')}</div>
@@ -76,13 +82,13 @@ game(){const g=G[cur];
  <p style="margin-top:16px"><button class="main-btn" data-a="done">${S.done[cur]?'✓ Feita! (toque para desmarcar)':'Fiz com meu cão'}</button></p></main>`},
 week(){return `<main><h2>Sua primeira semana</h2><p>Duas brincadeiras por dia, uns 15 minutos no total. Pulou um dia? Continue de onde parou.</p>
  ${D.week.map((r,d)=>`<h3>${r[0]}</h3>${[r[1],r[2]].map((t,j)=>{const k=d+'-'+j,n=parseInt(t);return `<div class="row" style="margin:0 0 8px"><button class="step ${S.week[k]?'y':''}" style="margin:0;flex:1" data-a="week" data-v="${k}"><span>${S.week[k]?'✓':''}</span>${t}</button>${n?`<button style="flex:none;background:#eef1f7" data-a="open" data-v="${n-1}">Ver</button>`:''}</div>`}).join('')}`).join('')}</main>`},
-tips(){return `<main><h2>Antes de brincar</h2><p>Passear é importante e nada aqui substitui o passeio. Mas farejar, resolver um problema, esperar e prestar atenção em você também gastam energia. E enquanto brinca, seu cão aprende o que <b>fazer</b>.</p>
+tips(){return `<main><h2>Combinados para todas as brincadeiras</h2>
  ${['<b>Pare antes de ele cansar da brincadeira.</b> Melhor deixar com vontade de mais.','<b>Use a ração do dia.</b> Alergia ou dieta especial? Use só o que o veterinário liberou.','<b>Fique por perto</b> e recolha tudo no final.','<b>Um cão por vez</b> quando houver comida.','<b>Piso que não escorrega.</b>','<b>Sem bronca.</b> Se ele errou ou desistiu, ficou difícil demais. Volte um passo.','<b>Respeite o corpo dele.</b> Dor, cirurgia recente ou problema de saúde pedem liberação do veterinário.'].map(t=>`<div class="box">${t}</div>`).join('')}
  <h3>Deixe na tela do celular</h3><p><b>iPhone:</b> no Safari, toque em Compartilhar e depois em Adicionar à Tela de Início.</p><p><b>Android:</b> no Chrome, toque nos três pontinhos e depois em Adicionar à tela inicial.</p>
  <p style="font-size:12px;color:#667;margin-top:20px">© Diego Lima. Material para uso pessoal. Não é permitido copiar, revender ou redistribuir. Conteúdo educativo, não substitui a avaliação individual do seu cão.</p></main>`},
 program(){return `<main>${pic('paw','hero')}<h2>Brincou em casa. E na vida real?</h2><p>Se o seu cão puxa no passeio, late para outros cães, pula nas visitas ou não consegue relaxar, ele precisa aprender o que fazer nessas situações, um passo de cada vez.</p><p>É isso que eu ensino no <b>Programa Meu Cão Educado</b>: treinos curtos, em casa e no seu ritmo.</p><p><a class="main-btn" href="${SITE}" target="_blank" rel="noopener">QUERO CONHECER O PROGRAMA 👉</a></p><p style="text-align:center">Dúvida? <a href="https://ig.me/m/vetadestradordiego" target="_blank" rel="noopener">Me chama no Instagram</a></p></main>`}
 };
-function render(){$.innerHTML=views[view]()+`<nav>${[['home','Brincadeiras'],['week','Minha semana'],['tips','Dicas'],['program','Programa']].map(([v,l])=>`<button class="${view===v||(view==='game'&&v==='home')?'on':''}" data-a="go" data-v="${v}">${l}</button>`).join('')}</nav>`}
+function render(){$.innerHTML=views[view]()+`<nav>${[['intro','Início'],['home','Brincadeiras'],['week','Semana'],['tips','Dicas'],['program','Programa']].map(([v,l])=>`<button class="${view===v||(view==='game'&&v==='home')?'on':''}" data-a="go" data-v="${v}">${l}</button>`).join('')}</nav>`}
 function tick(){left=Math.max(0,Math.round((end-Date.now())/1000));const t=document.getElementById('t');if(t)t.textContent=clock();if(!left){stop();if(navigator.vibrate)navigator.vibrate(400);render()}}
 $.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;let top=false;
  if(a==='go'){stop();view=v;top=true}
